@@ -6,7 +6,7 @@
 
 Smart prompt compression · Context window budgeting · Response caching · Multi-provider token accounting
 
-[Features](#-features) · [Installation](#-installation) · [Quick Start](#-quick-start) · [Configuration](#%EF%B8%8F-configuration) · [Architecture](#-architecture) · [Benchmarks](#-benchmarks) · [Roadmap](#-roadmap) · [Contributing](#-contributing)
+[Features](#-features) · [Installation](#-installation) · [Quick Start](#-quick-start) · [App Launcher](#%EF%B8%8F-app-launcher-windows) · [Configuration](#%EF%B8%8F-configuration) · [Architecture](#-architecture) · [Benchmarks](#-benchmarks) · [Roadmap](#-roadmap) · [Contributing](#-contributing)
 
 </div>
 
@@ -40,6 +40,7 @@ It works as a **CLI tool**, a **library**, and a **drop-in middleware** for exis
 | 🧩 **Pluggable Pipeline** | Enable, disable, reorder, or write your own optimization stages |
 | 📊 **Reporting** | Before/after diffs, savings summaries, JSON and Markdown export |
 | 🛡️ **Safe Mode** | Protects code blocks, JSON, URLs, and quoted text from being modified |
+| 🖥️ **App Launcher** | One-click Windows batch menu that optimizes the instruction files of Claude Code, Codex, opencode, Antigravity, and more |
 
 ---
 
@@ -132,6 +133,67 @@ token-optimizer diff prompt.txt --level balanced --show-cost
 # Pipe-friendly
 cat prompt.txt | token-optimizer optimize --level safe
 ```
+
+---
+
+## 🖥️ App Launcher (Windows)
+
+`token-optimizer-apps.bat` is an interactive menu that runs the optimizer on the instruction/rules files used by popular AI coding tools, so every session starts with a smaller prompt footprint.
+
+```bat
+token-optimizer-apps.bat
+```
+
+### Supported apps
+
+| # | App | Files processed |
+|---|---|---|
+| 1 | Claude Code | `CLAUDE.md` (project) · `%USERPROFILE%\.claude\CLAUDE.md` |
+| 2 | Codex | `AGENTS.md` (project) · `%USERPROFILE%\.codex\AGENTS.md` |
+| 3 | opencode | `AGENTS.md` (project) · `%USERPROFILE%\.config\opencode\AGENTS.md` |
+| 4 | Antigravity | `GEMINI.md` · `AGENTS.md` · `.agent\rules\*.md` |
+| 5 | Gemini CLI | `GEMINI.md` · `%USERPROFILE%\.gemini\GEMINI.md` |
+| 6 | Cursor | `.cursorrules` · `.cursor\rules\*.mdc` |
+| 7 | Windsurf | `.windsurfrules` |
+| 8 | Cline | `.clinerules` |
+| 9 | GitHub Copilot | `.github\copilot-instructions.md` |
+| A | **All of the above** | Every file listed, each processed once |
+
+> Paths follow each tool's commonly used conventions. If your setup differs, edit the matching `:app_*` block in the batch file.
+
+### Menu controls
+
+| Key | Action |
+|---|---|
+| `1`–`9` | Optimize files for a single app |
+| `A` | Optimize files for all apps |
+| `L` | Change level (`safe` / `balanced` / `aggressive`) |
+| `P` | Change the project folder (defaults to the current directory) |
+| `D` | Toggle **dry run** (report savings without changing files) |
+| `Q` | Quit |
+
+### How it works
+
+1. Each target file is passed through `token-optimizer optimize` into a temporary output file.
+2. The launcher compares sizes. If the result is not smaller, the original is kept untouched.
+3. If it is smaller, the original is backed up as `<file>.<timestamp>.bak`, then replaced.
+4. A per-file and total savings summary is printed.
+
+### Configuration
+
+Edit the variables at the top of the batch file:
+
+```bat
+set "OPT_CMD=token-optimizer"     :: or: python -m token_optimizer
+set "LEVEL=balanced"
+set "DRYRUN=0"
+```
+
+### Safety notes
+
+- Run with `D` (dry run) first to preview savings.
+- Instruction files are wording-sensitive. Prefer `safe` or `balanced`, and review `aggressive` results manually.
+- Backups are never deleted automatically; remove old `.bak` files yourself once you are satisfied.
 
 ---
 
@@ -301,6 +363,8 @@ mypy src/
 - [x] Rule-based prompt compression
 - [x] Priority-based context budgeting
 - [x] Exact-match response cache
+- [x] Windows app launcher for AI coding tool instruction files
+- [ ] Cross-platform launcher (Linux/macOS shell script)
 - [ ] Embedding-based similarity cache
 - [ ] Learned compression (model-assisted)
 - [ ] Streaming-aware optimization
